@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import activity from "@/content/generated/activity.json";
 import { LINKS } from "@/content/site";
+import { EYEBROW } from "@/lib/styles";
 import { AssembleParticles, type ParticleRun } from "./AssembleParticles";
 import { Nebula } from "./Nebula";
 
@@ -179,11 +180,19 @@ type Hover = {
   h: number;
 };
 
+const TAG_CORNERS = [
+  "top-0 left-0 border-r-0 border-b-0",
+  "top-0 right-0 border-b-0 border-l-0",
+  "bottom-0 left-0 border-t-0 border-r-0",
+  "right-0 bottom-0 border-t-0 border-l-0",
+];
+
 export function ActivitySection() {
   const s = useMemo(build, []);
   const section = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const userOver = useRef(false);
+  const onFree = useRef<(() => void) | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [run, setRun] = useState<ParticleRun>(null);
   const [hover, setHover] = useState<Hover | null>(null);
@@ -211,6 +220,7 @@ export function ActivitySection() {
         h: b.height,
       });
     };
+    let pt: { x: number; y: number } | null = null;
     const enter = () => {
       userOver.current = true;
       setCursor(null);
@@ -218,14 +228,41 @@ export function ActivitySection() {
     const exit = () => {
       userOver.current = false;
       setHover(null);
+      const next = onFree.current;
+      onFree.current = null;
+      next?.();
+    };
+    const sync = () => {
+      const r = root.getBoundingClientRect();
+      const inside =
+        !!pt &&
+        pt.x >= r.left &&
+        pt.x <= r.right &&
+        pt.y >= r.top &&
+        pt.y <= r.bottom;
+      if (inside && !userOver.current) enter();
+      else if (!inside && userOver.current) exit();
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      pt = { x: e.clientX, y: e.clientY };
+      sync();
+    };
+    const gone = () => {
+      pt = null;
+      sync();
     };
     root.addEventListener("mouseover", over);
-    root.addEventListener("mouseenter", enter);
-    root.addEventListener("mouseleave", exit);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("wheel", sync, { passive: true });
+    document.documentElement.addEventListener("mouseleave", gone);
     return () => {
       root.removeEventListener("mouseover", over);
-      root.removeEventListener("mouseenter", enter);
-      root.removeEventListener("mouseleave", exit);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("wheel", sync);
+      document.documentElement.removeEventListener("mouseleave", gone);
     };
   }, []);
 
@@ -246,6 +283,11 @@ export function ActivitySection() {
     const clear = () => {
       for (const t of timers) clearTimeout(t);
       timers = [];
+      onFree.current = null;
+    };
+    const whenFree = (fn: () => void) => {
+      if (!userOver.current) fn();
+      else onFree.current = () => at(1200, fn);
     };
     const find = (w: number, r: number) =>
       card.current?.querySelector<SVGElement>(`[data-w="${w}"][data-r="${r}"]`);
@@ -261,13 +303,14 @@ export function ActivitySection() {
       spot(s.best),
     ];
 
-    const cycle = () => {
+    const cycle = (keep = false) => {
       if (!visible) return;
       clear();
       setHover(null);
       setCursor(null);
       setRevealed(false);
-      setVariant(count++ % 3);
+      if (!keep || count === 0) count++;
+      setVariant((count - 1 + 3) % 3);
       at(80, () => {
         setRevealed(true);
         setRun({ id: ++ids, mode: "in" });
@@ -305,17 +348,18 @@ export function ActivitySection() {
         setHover(null);
         setCursor(null);
       });
-      at(12000, () => {
+      const leave = () => {
         setRevealed(false);
         setRun({ id: ++ids, mode: "out" });
-      });
-      at(15000, cycle);
+        at(3000, () => cycle());
+      };
+      at(12000, () => whenFree(leave));
     };
 
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        if (visible) cycle();
+        if (visible) cycle(userOver.current);
         else {
           clear();
           setRevealed(false);
@@ -423,12 +467,14 @@ export function ActivitySection() {
     const px = (w: number) => x0 + w * step;
     const py = (w: number, r: number) =>
       base(r) - 56 * ((s.win[w][r]?.count ?? 0) / s.max) ** 0.8;
-    const bw = s.win.findIndex((c) => c.some((x) => x === s.best));
-    const br = rowOf(s.best.date);
+    const onCurve = (w: number, r: number) =>
+      w <= 0 || w >= WEEKS - 1
+        ? py(w, r)
+        : 0.25 * py(w - 1, r) + 0.5 * py(w, r) + 0.25 * py(w + 1, r);
     return (
       <svg
         aria-label="Contribution ridgeline: one wave per weekday across the weeks"
-        className="h-[270px] w-full"
+        className="h-[270px] w-full overflow-visible"
         role="img"
         viewBox="0 0 900 270"
       >
@@ -438,10 +484,6 @@ export function ActivitySection() {
             <stop offset="0.6" stopColor="#aa8efa" stopOpacity="0.55" />
             <stop offset="1" stopColor="#f472b6" stopOpacity="0.6" />
           </linearGradient>
-          <radialGradient id="ridge-glow">
-            <stop offset="0" stopColor="#fcc878" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#f472b6" stopOpacity="0" />
-          </radialGradient>
         </defs>
         <g
           style={{
@@ -480,12 +522,10 @@ export function ActivitySection() {
               </g>
             );
           })}
-          <circle cx={px(bw)} cy={py(bw, br)} fill="url(#ridge-glow)" r="22" />
-          <circle cx={px(bw)} cy={py(bw, br)} fill="#fff" r="2.4" />
           {hover && (
             <circle
               cx={px(hover.week)}
-              cy={py(hover.week, hover.row)}
+              cy={onCurve(hover.week, hover.row)}
               fill="#fff"
               r="3.4"
               stroke="rgba(167,139,250,0.9)"
@@ -540,10 +580,25 @@ export function ActivitySection() {
       ref={section}
     >
       <Nebula />
-      <div className="mx-auto max-w-[min(980px,82vw)]">
-        <p className="mb-6 text-center font-mono text-[0.7rem] tracking-[0.32em] text-[#b6aee0]">
-          PLATE 04 — ACTIVITY
+      <figure
+        className="pointer-events-none absolute bottom-[clamp(1.6rem,6vh,3.4rem)] left-gutter z-[5] m-0 max-w-[calc(100%-2*var(--spacing-gutter))] border border-[rgba(247,245,240,0.16)] bg-[rgba(23,16,52,0.55)] px-[1.1rem] py-[0.9rem] text-paper backdrop-blur-[8px]"
+        data-hud-tag
+      >
+        {TAG_CORNERS.map((pos) => (
+          <i
+            className={`absolute size-3 border-[1.5px] border-[rgba(247,245,240,0.85)] ${pos}`}
+            key={pos}
+          />
+        ))}
+        <p className={`${EYEBROW} mb-[0.4rem]`}>PLATE 04 — ACTIVITY</p>
+        <h2 className="mt-0 mb-[0.45rem] font-display text-[clamp(1.5rem,3.4vw,2.4rem)] leading-none font-extrabold">
+          Ship Rhythm
+        </h2>
+        <p className="m-0 font-mono text-[0.66rem] tracking-[0.2em]">
+          GRID · DIAL · RIDGELINE
         </p>
+      </figure>
+      <div className="mx-auto max-w-[min(980px,82vw)]">
         <div
           className="relative rounded-2xl border border-white/10 bg-[rgba(12,10,20,0.86)] p-5 text-[#d8d3ee] shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop-blur-sm"
           ref={card}

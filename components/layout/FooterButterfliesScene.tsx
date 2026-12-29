@@ -32,7 +32,7 @@ const PALETTE = [
   { base: "#e8d9b8", edge: "#7a5a2f", spot: "#fffaf0" },
   { base: "#2fa58a", edge: "#0f4d44", spot: "#e6fff4" },
 ];
-const COUNT = 6;
+const COUNT = 4;
 const CAM_Z = 1000;
 
 function rng(seed: number) {
