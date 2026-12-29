@@ -1,8 +1,8 @@
 # Himanshu Jaiswal — Portfolio
 
 A paper-cut, parallax portfolio. The page opens on an erupting volcano, dives
-into a starlit grove that carries my work history, then moves on to projects, a
-GitHub contribution calendar and a meadow footer. Every scene is hand-built SVG.
+into a starlit grove that carries my work history, then moves on to a live GitHub
+activity plate and a meadow footer. Every scene is hand-built SVG or WebGL.
 
 ![Hero: the erupting volcano with the outlined name](docs/screenshots/01-hero.jpg)
 
@@ -11,18 +11,19 @@ GitHub contribution calendar and a meadow footer. Every scene is hand-built SVG.
 | | |
 | --- | --- |
 | ![Scrolling dives into the crater as lava floods the screen](docs/screenshots/02-lava-dive.jpg) | ![Starfall Canopy: the grove at night with work history](docs/screenshots/03-work.jpg) |
-| **Lava dive.** Scrolling zooms into the crater. | **Work.** The grove at night, with roles and dates. |
-| ![Featured works: project cards over dark jungle](docs/screenshots/04-projects.jpg) | ![GitHub contribution calendar in the site palette](docs/screenshots/05-contributions.jpg) |
-| **Projects.** Cards for live previews and source. | **Contributions.** GitHub calendar with instant tooltips. |
-
-![Contact footer with a paper-cut meadow and lizard](docs/screenshots/06-contact.jpg)
+| **Lava dive.** Scrolling zooms into the crater. | **Work.** The grove at night, with roles, dates and drifting fireflies. |
+| ![Activity plate as a weekday by week grid](docs/screenshots/04-activity-grid.jpg) | ![Activity plate as a radial dial with a top days list](docs/screenshots/05-activity-dial.jpg) |
+| **Activity: grid.** Daily GitHub contributions with a hover tooltip. | **Activity: dial.** Weekday rings and week wedges, plus the best days. |
+| ![Activity plate as a ridgeline of weekday waves](docs/screenshots/06-activity-ridgeline.jpg) | ![Contact footer with a Three.js meadow, butterflies and lizard](docs/screenshots/07-contact.jpg) |
+| **Activity: ridgeline.** One wave per weekday. | **Contact.** A WebGL meadow, butterflies and a lizard. |
 
 ## Highlights
 
 - **One pinned scroll journey.** A single scrubbed GSAP timeline drives the volcano, lava curtain and grove.
 - **Layered paper-cut scenes.** SVG layers are rasterised once at runtime, then moved with transforms only.
-- **Responsive and touch aware.** Fluid type and gutters, lighter effects on touch devices, native scrolling on phones.
-- **Accessible motion.** `prefers-reduced-motion` switches off smooth scroll and parallax.
+- **Self-playing activity card.** Every 15 seconds the card dissolves into dust and reforms as the next chart (grid, dial, ridgeline), with a cursor tour of the busiest days. Hovering takes over with your own mouse.
+- **WebGL touches.** A pixelated streak background and the footer meadow and butterflies are drawn with Three.js.
+- **Accessible motion.** `prefers-reduced-motion` switches off smooth scroll, parallax and the activity loop (a static grid is shown instead).
 - **Static export.** No server required; deploys to Cloudflare Pages.
 
 ## Tech stack
@@ -31,7 +32,7 @@ GitHub contribution calendar and a meadow footer. Every scene is hand-built SVG.
 | --------- | ------------------------------------------------------------ |
 | Framework | Next.js 16 (App Router), React 19, TypeScript                |
 | Styling   | Tailwind CSS v4, shadcn/ui primitives, theme tokens in `app/globals.css` |
-| Motion    | GSAP + ScrollTrigger, Lenis smooth scroll                    |
+| Motion    | GSAP + ScrollTrigger, Lenis smooth scroll, Three.js (WebGL)  |
 | Tooling   | Bun (packages and scripts), Biome (lint and format)          |
 
 ## Getting started
@@ -62,8 +63,8 @@ Open <http://localhost:3000>.
 app/                       Root layout, page and global CSS (theme tokens, keyframes)
 components/
   ui/                      shadcn/ui primitives plus shared bits (Button, Card, OutlineText, icons)
-  layout/                  Loader, SiteNav, SiteFooter, FooterGrass
-  sections/                IslandJourney, ProjectsSection, ActivitySection, Marquee, LavaCurtain, LeafBreeze
+  layout/                  SiteNav, SiteFooter, Loader, FooterGrass, FooterButterflies
+  sections/                IslandJourney, LavaCurtain, ActivitySection, Nebula, AssembleParticles
   parallax/                PaperParallax, BakedScene, NightSky
   providers/               SmoothScroll (Lenis, wired to GSAP)
 hooks/                     useParallax, useRevealOnScroll
@@ -73,13 +74,13 @@ lib/
   styles.ts                Shared class strings and helpers
   parallax/                rasterize and bake-status logic (no JSX)
 scenes/
-  primitives/              Reusable SVG shapes (palms, leaves, owl)
+  primitives/              Reusable SVG shapes (palms, leaves, owl) and ridge.ts (seeded ridgelines, pines, rivers)
   *Scene.tsx               Layer stacks for each scene
 content/
   site.ts                  Name, role, page title, footer links
   skills.ts                Skills strip
   experience.ts            Work history shown on the grove slide
-  projects.ts              Hand-written projects plus the generated list
+  projects.ts              Hand-written projects plus the generated list (not shown on the page at present)
   generated/               Written by the sync scripts — do not edit by hand
 scripts/                   sync-projects.ts, sync-activity.ts
 public/                    Resume PDF, `_headers`, images
@@ -97,6 +98,7 @@ Rule of thumb: components render, `lib/` and `hooks/` hold reusable logic,
 | Skills strip                       | `content/skills.ts`     |
 | Work history                       | `content/experience.ts` |
 | Projects that are not on GitHub    | `content/projects.ts`   |
+| Activity plate data                | `bun run sync:activity` |
 | Colours, gutters, display text size | `app/globals.css`       |
 
 ## Syncing from GitHub
@@ -132,7 +134,8 @@ keyframes).
 
 The hero is one pinned, sticky stage. A scrubbed GSAP timeline lifts the volcano
 away, pours a lava curtain over the screen and reveals the grove and work
-history, while Lenis smooths wheel input on desktop. Touch devices keep native
+history. The header shows only over these first two plates. Below them sit the
+activity plate and the footer, which are ordinary scrolling sections. Lenis smooths wheel input on desktop. Touch devices keep native
 scrolling and get a softer scrub, a shorter scroll run and lighter blur effects.
 
 ## Deploying to Cloudflare Pages

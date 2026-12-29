@@ -1,16 +1,12 @@
-import { isCoarsePointer } from "@/lib/media";
-
 const ART_W = 1600;
 const ART_H = 1000;
 
-/** Texture density: phones and weak laptops get 1x; the rest are capped at 1.5x
+/** Texture density: weak laptops get 1x; the rest are capped at 1.5x
  *  because ~18 full-screen 2x bitmaps exceed GPU memory and get evicted. */
 function textureScale() {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const weak =
-    isCoarsePointer() ||
-    (nav.deviceMemory ?? 8) <= 4 ||
-    (navigator.hardwareConcurrency ?? 8) <= 4;
+    (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
   return weak ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 }
 

@@ -27,7 +27,7 @@ Parallax is **scroll + pointer driven, combined**:
 
 Single responsibility: turn raw input into smooth, normalized motion values.
 
-- Listens to `scroll`, `pointermove`, and (mobile) `deviceorientation`.
+- Listens to `scroll` and `pointermove`.
 - Smooths via lerp inside a `requestAnimationFrame` loop.
 - Writes CSS custom properties onto a target element ref:
   - `--scroll` — normalized scroll progress through the scene (approx -1..1 around viewport center).

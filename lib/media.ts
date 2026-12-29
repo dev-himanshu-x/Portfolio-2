@@ -5,5 +5,3 @@ export function matches(query: string) {
 
 export const prefersReducedMotion = () =>
   matches("(prefers-reduced-motion: reduce)");
-
-export const isCoarsePointer = () => matches("(pointer: coarse)");

@@ -185,15 +185,28 @@
 
 @keyframes firefly {
   0% {
-    opacity: 0.15;
+    opacity: 0.05;
     transform: translate(0, 0);
   }
-  45% {
+  20% {
     opacity: 1;
+    transform: translate(22px, -18px);
+  }
+  40% {
+    opacity: 0.1;
+    transform: translate(8px, -42px);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-18px, -26px);
+  }
+  80% {
+    opacity: 0.15;
+    transform: translate(-26px, -4px);
   }
   100% {
-    opacity: 0.25;
-    transform: translate(16px, -20px);
+    opacity: 0.05;
+    transform: translate(0, 0);
   }
 }
 
@@ -203,46 +216,6 @@
   }
   to {
     background-position: 0 -100%;
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes breeze-drift {
-  0% {
-    transform: translate3d(-8vw, 0, 0);
-  }
-  100% {
-    transform: translate3d(108vw, 0, 0);
-  }
-}
-
-@keyframes breeze-sway {
-  from {
-    transform: translate3d(0, calc(var(--sway) * -1), 0);
-  }
-  to {
-    transform: translate3d(0, var(--sway), 0);
-  }
-}
-
-@keyframes breeze-spin {
-  from {
-    transform: rotate(-40deg) scaleX(1);
-  }
-  to {
-    transform: rotate(70deg) scaleX(0.35);
-  }
-}
-
-@keyframes work-rise {
-  from {
-    opacity: 0;
-    transform: translateY(56px);
   }
 }
 

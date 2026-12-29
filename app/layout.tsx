@@ -58,7 +58,7 @@ export default function RootLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static inline script must run before first paint
           dangerouslySetInnerHTML={{
             __html:
-              'history.scrollRestoration="manual";var h=document.documentElement;h.classList.add("loading");setTimeout(function(){h.classList.remove("loading")},12000);try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type!=="navigate"&&+sessionStorage.getItem("scrollY")>0)h.classList.add("booting");else if(!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("intro");setTimeout(function(){h.classList.remove("intro")},4000)}}catch(e){}',
+              'history.scrollRestoration="manual";var h=document.documentElement;h.classList.add("loading");setTimeout(function(){h.classList.remove("loading")},8000);try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type!=="navigate"&&+sessionStorage.getItem("scrollY")>0)h.classList.add("booting");}catch(e){}',
           }}
         />
       </head>

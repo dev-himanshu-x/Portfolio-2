@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useId,
-  useState,
-} from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { useParallax } from "@/hooks/useParallax";
 import { markBaked, markLayer } from "@/lib/parallax/bakeStatus";
 import { rasterizeLayer, yieldToMain } from "@/lib/parallax/rasterize";
@@ -51,9 +45,9 @@ export function PaperParallax({
   scrollRange = 120,
   pointerRange = 36,
 }: PaperParallaxProps) {
-  const id = useId();
   const ref = useParallax<HTMLDivElement>();
   const [textures, setTextures] = useState<string[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: ref is stable; re-bake only when layers change
   useEffect(() => {
@@ -84,12 +78,15 @@ export function PaperParallax({
         }
         if (!cancelled) {
           setTextures(urls);
-          markBaked(id);
+          markBaked("hero");
         }
       } catch (err) {
-        // keep the live SVG and let the loader finish instead of stalling
+        // keep the live SVG if baking fails
         console.warn("scene bake failed, using live SVG", err);
-        if (!cancelled) markBaked(id);
+        if (!cancelled) {
+          setFailed(true);
+          markBaked("hero");
+        }
       }
     })();
 
@@ -97,14 +94,15 @@ export function PaperParallax({
       cancelled = true;
       for (const u of urls) URL.revokeObjectURL(u);
     };
-  }, [layers, id]);
+  }, [layers]);
 
   const baked = textures != null;
+  const ready = baked || failed;
 
   return (
     <div
       ref={ref}
-      className={`pp-scene isolate size-full overflow-hidden ${className ?? ""}`}
+      className={`pp-scene isolate size-full overflow-hidden transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"} ${className ?? ""}`}
     >
       {layers.map((layer, i) => {
         const sway = layer.sway ?? 1;

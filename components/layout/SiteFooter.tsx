@@ -2,24 +2,28 @@ import Image from "next/image";
 import { OutlineText } from "@/components/ui/outline-text";
 import { LINKS, SITE } from "@/content/site";
 import { EYEBROW } from "@/lib/styles";
+import { FooterButterflies } from "./FooterButterflies";
 import { FooterGrass } from "./FooterGrass";
 
-/** Contact footer — calm centred call-to-action over a paper-cut meadow. */
+/** Contact footer — calm centred call-to-action over a cursor-reactive meadow. */
 export function SiteFooter() {
   return (
     <footer
-      className="relative overflow-hidden bg-paper px-6 pt-[clamp(5rem,14vh,9rem)] pb-[clamp(10rem,24vw,18rem)] text-center"
+      className="relative overflow-hidden bg-paper px-6 pt-[clamp(5rem,14vh,9rem)] pb-[clamp(8rem,18vw,14rem)] text-center"
       id="contact"
     >
       <p className={`${EYEBROW} mb-[0.4rem] text-ink-soft`}>
-        PLATE 04 — CORRESPONDENCE
+        PLATE 05 — CORRESPONDENCE
       </p>
-      <OutlineText
-        as="p"
-        className="mx-0 mt-[0.8rem] mb-[2.4rem] inline-block text-transparent no-underline transition-[color,-webkit-text-stroke-color] duration-[350ms] ease-[ease] [-webkit-text-stroke:2px_var(--color-ink)] hover:text-lava hover:[-webkit-text-stroke-color:var(--color-ember)]"
-      >
-        GET IN TOUCH
-      </OutlineText>
+      <div className="relative mx-0 mt-[0.8rem] mb-[2.4rem] inline-block">
+        <OutlineText
+          as="p"
+          className="m-0 inline-block text-transparent no-underline transition-[color,-webkit-text-stroke-color] duration-[350ms] ease-[ease] [-webkit-text-stroke:2px_var(--color-ink)] hover:text-lava hover:[-webkit-text-stroke-color:var(--color-ember)]"
+        >
+          GET IN TOUCH
+        </OutlineText>
+        <FooterButterflies />
+      </div>
       <div className="flex flex-wrap justify-center gap-x-[2.4rem] gap-y-4 font-mono text-[0.72rem] tracking-[0.2em]">
         {LINKS.map((l) => (
           <a
@@ -35,7 +39,7 @@ export function SiteFooter() {
         MADE WITH ❤️ BY {SITE.name.toUpperCase()}
       </p>
       <div
-        className="group/lizard pointer-events-auto absolute right-[clamp(1rem,6vw,7rem)] -bottom-px z-[1] h-auto w-[clamp(9rem,21vw,22rem)] cursor-pointer"
+        className="group/lizard pointer-events-auto absolute right-0 -bottom-px z-[1] h-auto w-[clamp(6rem,13vw,13rem)] cursor-pointer"
         aria-hidden="true"
       >
         <Image

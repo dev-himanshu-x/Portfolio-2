@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { markBaked, markLayer } from "@/lib/parallax/bakeStatus";
+import { useEffect, useRef, useState } from "react";
 import { rasterizeLayer, yieldToMain } from "@/lib/parallax/rasterize";
 import type { ParallaxLayer } from "./PaperParallax";
 
@@ -24,7 +23,6 @@ export function BakedScene({
   className,
   layerClassName,
 }: BakedSceneProps) {
-  const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const [textures, setTextures] = useState<string[] | null>(null);
 
@@ -47,17 +45,14 @@ export function BakedScene({
             return;
           }
           urls.push(url);
-          markLayer();
           await yieldToMain();
         }
         if (!cancelled) {
           setTextures(urls);
-          markBaked(id);
         }
       } catch (err) {
-        // keep the live SVG and let the loader finish instead of stalling
+        // keep the live SVG if baking fails
         console.warn("scene bake failed, using live SVG", err);
-        if (!cancelled) markBaked(id);
       }
     })();
 
@@ -65,7 +60,7 @@ export function BakedScene({
       cancelled = true;
       for (const u of urls) URL.revokeObjectURL(u);
     };
-  }, [layers, id]);
+  }, [layers]);
 
   const baked = textures != null;
 
@@ -83,7 +78,7 @@ export function BakedScene({
         >
           {baked ? (
             <img
-              className="block size-full object-cover object-center max-md:object-[8%_50%]"
+              className="block size-full object-cover object-center"
               src={textures![i]}
               alt=""
               draggable={false}

@@ -542,7 +542,7 @@ export function OwlEyes({
         />
         {[-9, 9].map((cx) => (
           <g
-            className="origin-center [transform-box:fill-box] motion-safe:animate-[owl-blink_2s_ease-in-out_infinite] motion-safe:group-hover/eyes:animate-[owl-blink-fast_0.5s_ease-in-out_2]"
+            className="origin-center [transform-box:fill-box] motion-safe:animate-[owl-blink_3.34s_ease-in-out_infinite] motion-safe:group-hover/eyes:animate-[owl-blink-fast_0.4s_ease-in-out_2]"
             key={cx}
           >
             <circle cx={cx} cy="-18" r="5" fill={eye} />

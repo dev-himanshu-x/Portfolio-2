@@ -9,7 +9,7 @@ import { prefersReducedMotion } from "@/lib/media";
  *
  *   --scroll : the element's vertical offset from viewport center,
  *              normalized to roughly -1..1 (negative = element is below center).
- *   --px,--py: pointer / tilt offset from screen center, -1..1.
+ *   --px,--py: pointer offset from screen center, -1..1.
  *
  * The values are eased every animation frame (lerp). The loop parks itself once
  * motion settles and wakes on the next input, so an idle page costs nothing.
@@ -65,14 +65,6 @@ export function useParallax<T extends HTMLElement>() {
       wake();
     };
 
-    const onTilt = (e: DeviceOrientationEvent) => {
-      // gamma: left/right [-90,90], beta: front/back [-180,180]
-      if (e.gamma != null) targetPx = Math.max(-1, Math.min(1, e.gamma / 35));
-      if (e.beta != null)
-        targetPy = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
-      wake();
-    };
-
     const tick = () => {
       // Exponential smoothing toward the target.
       scroll += (targetScroll - scroll) * 0.08;
@@ -98,7 +90,6 @@ export function useParallax<T extends HTMLElement>() {
     window.addEventListener("scroll", readScroll, { passive: true });
     window.addEventListener("resize", readScroll);
     window.addEventListener("pointermove", onPointer);
-    window.addEventListener("deviceorientation", onTilt);
     wake();
 
     return () => {
@@ -107,7 +98,6 @@ export function useParallax<T extends HTMLElement>() {
       window.removeEventListener("scroll", readScroll);
       window.removeEventListener("resize", readScroll);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("deviceorientation", onTilt);
     };
   }, []);
 

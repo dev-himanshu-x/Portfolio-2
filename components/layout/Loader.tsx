@@ -4,15 +4,14 @@ import { useEffect, useRef } from "react";
 import { bakedCount, layerCount, onBake } from "@/lib/parallax/bakeStatus";
 import { Cloud, Layer } from "@/scenes/primitives/shapes";
 import { volcanoScene } from "@/scenes/volcanoScene";
-import { waterfallScene } from "@/scenes/waterfallScene";
 import { LoaderOwl } from "./LoaderOwl";
 
 const SKY = "pointer-events-none absolute -inset-[5%] will-change-transform";
-const SCENES = 2;
-const LAYERS = volcanoScene.length + waterfallScene.length;
+const SCENES = 1;
+const LAYERS = volcanoScene.length;
 const STEPS = LAYERS + 2;
-const MIN_MS = 1200;
-const GIVE_UP_MS = 10000;
+const MIN_MS = 400;
+const GIVE_UP_MS = 6000;
 const SCROLL_KEYS = new Set([
   " ",
   "ArrowUp",
@@ -24,7 +23,7 @@ const SCROLL_KEYS = new Set([
 ]);
 
 /**
- * Covers the page until fonts, the window load and both scenes' baked bitmaps
+ * Covers the page until fonts, the window load and the hero scene's baked bitmaps
  * are ready, so the swap from live SVG to bitmap never shows. Server-rendered
  * visible; a CSS timer in globals lifts it if this never runs.
  */
@@ -53,11 +52,9 @@ export function Loader() {
     };
     const unblock = () => {
       window.removeEventListener("wheel", block);
-      window.removeEventListener("touchmove", block);
       window.removeEventListener("keydown", blockKey);
     };
     window.addEventListener("wheel", block, { passive: false });
-    window.addEventListener("touchmove", block, { passive: false });
     window.addEventListener("keydown", blockKey);
 
     const finish = () => {
@@ -86,7 +83,7 @@ export function Loader() {
       el.style.setProperty("--p", String(shown / 100));
       if (pctRef.current) pctRef.current.textContent = `${Math.round(shown)}%`;
       if (shown >= 100) {
-        window.setTimeout(finish, 250);
+        window.setTimeout(finish, 60);
         return;
       }
       raf = requestAnimationFrame(tick);
