@@ -7,7 +7,9 @@ import {
 } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import { DesktopOnly } from "@/components/layout/DesktopOnly";
 import { Loader } from "@/components/layout/Loader";
+import { SmallScreenNotice } from "@/components/layout/SmallScreenNotice";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { SITE } from "@/content/site";
 
@@ -65,9 +67,12 @@ export default function RootLayout({
       <body
         className={`${display.variable} ${outline.variable} ${body.variable} ${mono.variable}`}
       >
-        <Loader />
-        <SmoothScroll />
-        {children}
+        <SmallScreenNotice />
+        <DesktopOnly>
+          <Loader />
+          <SmoothScroll />
+          {children}
+        </DesktopOnly>
         {/* Cloudflare Web Analytics */}
         <script
           type="module"

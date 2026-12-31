@@ -226,10 +226,6 @@ export const volcanoScene: ParallaxLayer[] = [
         <Billow x={820} y={250} scale={1.2} fill={SMOKE_LT} />
         <Billow x={700} y={360} scale={1.0} fill={SMOKE} />
         <Billow x={760} y={470} scale={0.78} fill={SMOKE_DK} />
-        {/* drifting embers */}
-        <circle cx="700" cy="300" r="5" fill={LAVA} />
-        <circle cx="840" cy="220" r="4" fill={LAVA_LT} />
-        <circle cx="620" cy="360" r="4" fill={LAVA} />
         {/* ash debris */}
         <g fill="#1A1817">
           {ASH.map(([x, y, r], i) => (

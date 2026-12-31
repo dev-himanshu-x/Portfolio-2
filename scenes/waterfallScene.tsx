@@ -158,7 +158,7 @@ function Fireflies() {
           cy={y}
           fill={AMBER}
           key={`${x}-${y}`}
-          r="2.6"
+          r="1.4"
           style={{ animationDelay: d, "--t": t } as CSSProperties}
         />
       ))}

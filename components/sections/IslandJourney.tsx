@@ -6,51 +6,12 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { BakedScene } from "@/components/parallax/BakedScene";
 import { NightSky } from "@/components/parallax/NightSky";
 import { PaperParallax } from "@/components/parallax/PaperParallax";
+import { HudTag } from "@/components/ui/HudTag";
 import { EXPERIENCE } from "@/content/experience";
 import { EYEBROW } from "@/lib/styles";
 import { volcanoScene } from "@/scenes/volcanoScene";
 import { waterfallScene } from "@/scenes/waterfallScene";
 import { CURTAIN_HEIGHT, CURTAIN_TRAVEL, LavaCurtain } from "./LavaCurtain";
-
-const TAG_CORNERS = [
-  "top-0 left-0 border-r-0 border-b-0",
-  "top-0 right-0 border-b-0 border-l-0",
-  "bottom-0 left-0 border-t-0 border-r-0",
-  "right-0 bottom-0 border-t-0 border-l-0",
-];
-
-const HUD_TAG =
-  "absolute bottom-[clamp(1.6rem,6vh,3.4rem)] left-gutter z-[5] m-0 max-w-[calc(100%-2*var(--spacing-gutter))] px-[1.1rem] py-[0.9rem] pointer-events-none";
-const HUD_TAG_LIGHT = `${HUD_TAG} bg-[rgba(247,245,240,0.9)] text-ink backdrop-blur-[6px]`;
-const HUD_TAG_DARK = `${HUD_TAG} border border-[rgba(247,245,240,0.16)] bg-[rgba(23,16,52,0.55)] text-paper backdrop-blur-[8px]`;
-
-function HudTag({
-  dark,
-  plate,
-  title,
-  meta,
-}: {
-  dark?: boolean;
-  plate: string;
-  title: string;
-  meta: string;
-}) {
-  return (
-    <figure className={dark ? HUD_TAG_DARK : HUD_TAG_LIGHT} data-hud-tag>
-      {TAG_CORNERS.map((pos) => (
-        <i
-          key={pos}
-          className={`absolute size-3 border-[1.5px] ${dark ? "border-[rgba(247,245,240,0.85)]" : "border-ink"} ${pos}`}
-        />
-      ))}
-      <p className={`${EYEBROW} mb-[0.4rem]`}>{plate}</p>
-      <h2 className="mt-0 mb-[0.45rem] font-display text-[clamp(1.5rem,3.4vw,2.4rem)] leading-none font-extrabold">
-        {title}
-      </h2>
-      <p className="m-0 font-mono text-[0.66rem] tracking-[0.2em]">{meta}</p>
-    </figure>
-  );
-}
 
 const STAGE = "absolute inset-0 size-full will-change-[transform,opacity]";
 
@@ -62,7 +23,7 @@ const ROLE_SHINE =
   "group-has-[[data-role]:hover]/work:not-last:after:bg-[linear-gradient(180deg,rgba(255,255,255,0.3),#fff,rgba(255,255,255,0.3))] group-has-[[data-role]:hover]/work:not-last:after:[background-size:100%_300%] group-has-[[data-role]:hover]/work:not-last:after:shadow-[0_0_8px_1px_rgba(255,255,255,0.7)] motion-safe:group-has-[[data-role]:hover]/work:not-last:after:animate-[connector-shine_1.2s_linear_infinite]";
 const ROLE_DIM =
   "[@media(hover:hover)]:[&>*]:transition-opacity [@media(hover:hover)]:[&>*]:duration-300 [@media(hover:hover)]:group-has-[[data-role]:hover]/work:not-hover:[&>*]:opacity-40";
-const ROLE = `pointer-events-auto relative grid grid-cols-[1fr_auto] items-center gap-[clamp(1rem,4vw,2.25rem)] py-[1.1rem] pr-0 pl-[2.2rem] ${ROLE_DOT} ${ROLE_LINE} ${ROLE_SHINE} ${ROLE_DIM}`;
+const ROLE = `pointer-events-auto relative grid grid-cols-1 items-center py-[1.1rem] pr-0 pl-[2.2rem] ${ROLE_DOT} ${ROLE_LINE} ${ROLE_SHINE} ${ROLE_DIM}`;
 
 const EMBERS = Array.from({ length: 16 }, (_, i) => ({
   x: ((i * 37 + 11) % 92) + 4,
@@ -342,13 +303,13 @@ export function IslandJourney() {
                   <p className="m-0 font-display text-[clamp(1.05rem,1.6vw,1.3rem)] leading-[1.1] font-bold">
                     {r.company}
                   </p>
-                  <p className="mt-1 mb-0 text-[0.95rem] text-[rgba(247,245,240,0.65)]">
+                  <p className="mt-1 mb-0 text-[0.95rem] text-[rgba(247,245,240,0.7)]">
                     {r.role}
                   </p>
+                  <p className="mt-[0.35rem] mb-0 font-mono text-[0.68rem] tracking-[0.14em] text-[rgba(247,245,240,0.5)] uppercase">
+                    {r.period}
+                  </p>
                 </div>
-                <p className="m-0 text-right text-[0.9rem] text-[rgba(247,245,240,0.6)]">
-                  {r.period}
-                </p>
               </div>
             ))}
           </div>
@@ -392,7 +353,7 @@ export function IslandJourney() {
             className="pointer-events-none absolute top-[clamp(4.2rem,11vh,7rem)] left-gutter z-[5]"
             ref={titleRef}
           >
-            <h1 className="mx-0 mt-[0.35rem] mb-[0.55rem] font-outline text-[clamp(3.4rem,11vw,9.5rem)] leading-[0.92] font-normal tracking-[0.01em] text-transparent [-webkit-text-stroke:2px_#0b1220] [filter:drop-shadow(0_0_1.5px_rgba(255,255,255,0.9))]">
+            <h1 className="mx-0 mt-[0.35rem] mb-[0.55rem] font-outline text-[clamp(3.4rem,11vw,9.5rem)] leading-[0.92] font-normal tracking-[0.01em] text-[rgba(247,245,240,0.3)] [-webkit-text-stroke:2px_#0b1220] [filter:drop-shadow(0_0_1px_rgba(255,255,255,0.95))_drop-shadow(0_0_7px_rgba(255,255,255,0.5))]">
               HIMANSHU
               <br />
               JAISWAL
