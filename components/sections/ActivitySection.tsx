@@ -579,6 +579,10 @@ export function ActivitySection() {
       id="activity"
       ref={section}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-[20vh] bg-[linear-gradient(to_bottom,rgba(247,245,240,0),var(--color-paper))]"
+      />
       <Nebula />
       <figure
         className="pointer-events-none absolute bottom-[clamp(1.6rem,6vh,3.4rem)] left-gutter z-[5] m-0 max-w-[calc(100%-2*var(--spacing-gutter))] border border-[rgba(247,245,240,0.16)] bg-[rgba(23,16,52,0.55)] px-[1.1rem] py-[0.9rem] text-paper backdrop-blur-[8px]"
